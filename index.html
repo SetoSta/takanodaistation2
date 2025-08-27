@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鷹の台駅 時刻表</title>
+<style>
+  body { font-family: sans-serif; padding: 20px; font-size: 18px; }
+  select, button { font-size: 18px; padding: 5px; margin: 5px 0; }
+  #timeDisplay { font-weight: bold; margin-bottom: 10px; }
+  #trainTimes { margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>鷹の台駅 時刻表</h1>
+
+<!-- 現在時刻表示 -->
+<p>現在時刻: <span id="nowTime"></span></p>
+
+<!-- 出発地選択 -->
+<label for="startPoint">出発地を選択:</label>
+<select id="startPoint">
+  <option value="school">学校（徒歩10分）</option>
+  <option value="lawson">ローソン（徒歩5分）</option>
+</select>
+
+<br>
+<button onclick="showNextTrains()">次の列車を表示</button>
+
+<div id="trainTimes"></div>
+
+<script>
+// 現在時刻表示（1秒ごと）
+function updateTime() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('nowTime').textContent = `${h}:${m}:${s}`;
+}
+updateTime();
+setInterval(updateTime, 1000);
+
+// 鷹の台駅 時刻表（サンプル 平日）
+const timetable = {
+  5:[5,10,31,47],
+  6:[2,17,27,38,48,56],
+  7:[5,12,20,27,35,42,51,59],
+  8:[6,14,21,29,36,46,54],
+  9:[2,13,23,33,43,53],
+  10:[3,13,23,33,43,53],
+  11:[3,13,23,33,43,53],
+  12:[3,13,23,33,43,53],
+  13:[3,13,23,33,43,53],
+  14:[3,13,23,33,43,53],
+  15:[3,13,23,33,43,53],
+  16:[4,14,25,34,45,55],
+  17:[5,15,25,35,45,55],
+  18:[5,15,25,35,45,55],
+  19:[5,15,25,35,45,55],
+  20:[5,15,25,35,45,55],
+  21:[5,15,25,36,48],
+  22:[6,21,37,51],
+  23:[7,21,36,52],
+  0:[10]
+};
+
+function showNextTrains() {
+  const now = new Date();
+  const h = now.getHours();
+  const m = now.getMinutes();
+  const start = document.getElementById('startPoint').value;
+
+  // 徒歩時間
+  let walkMin = start==='school' ? 10 : 5;
+
+  // 駅に到着する時刻
+  let arrivalMin = m + walkMin;
+  let arrivalHour = h;
+  if(arrivalMin >= 60) { arrivalHour += 1; arrivalMin -= 60; }
+  const arrivalStr = `${arrivalHour}:${String(arrivalMin).padStart(2,'0')}`;
+
+  // 次の列車
+  const times = [];
+  for(let hr=arrivalHour; hr<=23; hr++){
+    if(!timetable[hr]) continue;
+    for(const min of timetable[hr]){
+      if(hr>arrivalHour || min>=arrivalMin){
+        times.push(`${hr}:${String(min).padStart(2,'0')}`);
+        if(times.length>=5) break;
+      }
+    }
+    if(times.length>=5) break;
+  }
+
+  document.getElementById('trainTimes').innerHTML = 
+    `<p>駅到着予想時刻: ${arrivalStr}</p>` +
+    (times.length>0 ? `<p>次の列車: ${times.join(' , ')}</p>` : '<p>今日の列車はもうありません</p>');
+}
+</script>
+
+</body>
+</html>
